@@ -47,7 +47,7 @@ def load_settings() -> Settings:
         chutes_url=chutes_url,
         default_image_size=os.getenv("DEFAULT_IMAGE_SIZE", "1024x1024").strip(),
         default_num_inference_steps=_parse_int_env("DEFAULT_NUM_INFERENCE_STEPS", "20"),
-        request_timeout_seconds=_parse_int_env("REQUEST_TIMEOUT_SECONDS", "120", min_value=0),
+        request_timeout_seconds=_parse_int_env("REQUEST_TIMEOUT_SECONDS", "120", min_value=1),
         chutes_prompt_max_length=_parse_int_env("CHUTES_PROMPT_MAX_LENGTH", "1200"),
         auto_trim_prompt=_parse_bool(os.getenv("AUTO_TRIM_PROMPT", "true")),
         max_image_dimension=_parse_int_env("MAX_IMAGE_DIMENSION", "2048"),

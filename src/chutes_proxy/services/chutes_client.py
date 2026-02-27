@@ -26,14 +26,12 @@ async def generate_image_bytes(
         "num_inference_steps": settings.default_num_inference_steps,
     }
     headers = {"Authorization": f"Bearer {chutes_token}"}
-    timeout = None if settings.request_timeout_seconds == 0 else settings.request_timeout_seconds
-
     try:
         response = await client.post(
             settings.chutes_url,
             json=payload,
             headers=headers,
-            timeout=timeout,
+            timeout=settings.request_timeout_seconds,
         )
     except httpx.TimeoutException as exc:
         logger.warning("Timeout from Chutes provider request_id=%s", request_id or "-")
@@ -44,10 +42,9 @@ async def generate_image_bytes(
 
     if response.status_code != 200:
         logger.warning(
-            "Chutes error status=%s request_id=%s body=%s",
+            "Chutes error status=%s request_id=%s",
             response.status_code,
             request_id or "-",
-            response.text[:500],
         )
         raise HTTPException(status_code=502, detail="Upstream provider returned an error")
 

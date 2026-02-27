@@ -7,7 +7,10 @@ SRC_DIR = PROJECT_ROOT / "src"
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
-from chutes_proxy.app import app
+from chutes_proxy.app import app  # noqa: E402
+
+
+__all__ = ["app"]
 
 
 # Compatibility entrypoint:

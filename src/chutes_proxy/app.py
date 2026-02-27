@@ -71,6 +71,13 @@ def create_app() -> FastAPI:
         response.headers["X-Request-ID"] = request_id
         return response
 
+    @app.get("/healthz")
+    async def healthz(request: Request):
+        client = getattr(request.app.state, "http_client", None)
+        if client is None or client.is_closed:
+            return JSONResponse(status_code=503, content={"status": "degraded"})
+        return {"status": "ok"}
+
     app.include_router(images_router)
     return app
 

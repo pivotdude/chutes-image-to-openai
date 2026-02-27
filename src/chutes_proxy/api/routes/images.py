@@ -49,7 +49,13 @@ async def gen_images(
     )
     b64 = base64.b64encode(img_bytes).decode("ascii")
 
+    image_data = (
+        {"b64_json": b64}
+        if req.response_format == "b64_json"
+        else {"url": f"data:image/jpeg;base64,{b64}"}
+    )
+
     return {
         "created": int(time.time()),
-        "data": [{"url": f"data:image/jpeg;base64,{b64}", "b64_json": b64}],
+        "data": [image_data],
     }
