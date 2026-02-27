@@ -13,6 +13,7 @@ async def generate_image_bytes(
     client: httpx.AsyncClient,
     settings: Settings,
     *,
+    chutes_token: str,
     prompt: str,
     width: int,
     height: int,
@@ -24,7 +25,7 @@ async def generate_image_bytes(
         "height": height,
         "num_inference_steps": settings.default_num_inference_steps,
     }
-    headers = {"Authorization": f"Bearer {settings.chutes_key}"} if settings.chutes_key else {}
+    headers = {"Authorization": f"Bearer {chutes_token}"}
     timeout = None if settings.request_timeout_seconds == 0 else settings.request_timeout_seconds
 
     try:

@@ -55,6 +55,14 @@ Compatibility entrypoint:
 uvicorn proxy:app --host 0.0.0.0 --port 8001
 ```
 
+Run with Docker Compose:
+
+```bash
+cp .env.example .env
+# set CHUTES_URL in .env
+docker compose up -d --build
+```
+
 ## Project Structure
 
 ```text
@@ -72,8 +80,7 @@ proxy.py                  # backward-compatible entrypoint
 ## Environment Variables
 
 - `CHUTES_URL` (required, no default): URL of Chutes generation endpoint.
-- `CHUTES_KEY` (default: empty): Bearer token for Chutes (optional if upstream is public).
-- `PROXY_TOKEN` (default: empty): Token required by this proxy. Supports `Authorization: Bearer <token>` or `X-API-Key: <token>`.
+- `APP_PORT` (default: `8001`): Host port mapping for `docker compose` (`APP_PORT:8001`).
 - `DEFAULT_IMAGE_SIZE` (default: `1024x1024`): Default request size.
 - `MAX_IMAGE_DIMENSION` (default: `2048`): Max allowed width/height per side.
 - `DEFAULT_NUM_INFERENCE_STEPS` (default: `20`): Forwarded to Chutes as `num_inference_steps`.
@@ -84,22 +91,22 @@ proxy.py                  # backward-compatible entrypoint
 
 ## Auth Behavior
 
-- If `PROXY_TOKEN` is set, unauthorized requests return `403 Forbidden`.
-- If `PROXY_TOKEN` is empty, endpoint is public (the app logs a warning on startup).
+- Each request must include Chutes token in `Authorization: Bearer <token>` or `X-API-Key: <token>`.
+- Proxy forwards this token to Chutes as `Authorization: Bearer <token>`.
+- If token is missing, proxy returns `401`.
 
 ## cURL Example
 
 ```bash
 curl -X POST 'http://127.0.0.1:8001/v1/images/generations' \
   -H 'Content-Type: application/json' \
-  -H 'Authorization: Bearer YOUR_PROXY_TOKEN' \
+  -H 'Authorization: Bearer YOUR_CHUTES_TOKEN' \
   -d '{"prompt":"A cinematic mountain landscape","size":"1024x1024","n":1}'
 ```
 
 ## Production Notes
 
 - Put proxy behind HTTPS reverse proxy (Nginx/Caddy/Cloudflare).
-- Set `PROXY_TOKEN` to a strong random secret.
 - Restrict inbound access (IP allowlist or private network) if possible.
 - Monitor logs for upstream timeout/error rates.
 - Use `X-Request-ID` from responses to correlate client errors with server logs.

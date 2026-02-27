@@ -1,0 +1,14 @@
+services:
+  proxy:
+    container_name: chutes-image-to-openai
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: ghcr.io/pivotdude/chutes-image-to-openai:latest
+    env_file:
+      - .env
+    environment:
+      CHUTES_URL: ${CHUTES_URL:?CHUTES_URL is required in .env}
+    ports:
+      - "${APP_PORT:-8001}:8001"
+    restart: unless-stopped

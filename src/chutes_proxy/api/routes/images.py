@@ -22,10 +22,9 @@ async def gen_images(
     authorization: Annotated[str | None, Header()] = None,
     x_api_key: Annotated[str | None, Header()] = None,
 ):
-    if settings.proxy_token:
-        incoming_token = resolve_token(authorization, x_api_key)
-        if incoming_token != settings.proxy_token:
-            raise HTTPException(status_code=403, detail="Forbidden")
+    chutes_token = resolve_token(authorization, x_api_key)
+    if not chutes_token:
+        raise HTTPException(status_code=401, detail="Missing Chutes API token")
 
     if req.n != 1:
         raise HTTPException(status_code=400, detail="Only n=1 is supported by this backend")
@@ -42,6 +41,7 @@ async def gen_images(
     img_bytes = await generate_image_bytes(
         client,
         settings,
+        chutes_token=chutes_token,
         prompt=prompt,
         width=width,
         height=height,

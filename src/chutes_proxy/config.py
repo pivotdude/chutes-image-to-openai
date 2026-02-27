@@ -12,8 +12,6 @@ load_dotenv()
 @dataclass(frozen=True)
 class Settings:
     chutes_url: str
-    chutes_key: str
-    proxy_token: str
     default_image_size: str
     default_num_inference_steps: int
     request_timeout_seconds: int
@@ -47,8 +45,6 @@ def load_settings() -> Settings:
 
     settings = Settings(
         chutes_url=chutes_url,
-        chutes_key=os.getenv("CHUTES_KEY", "").strip(),
-        proxy_token=os.getenv("PROXY_TOKEN", "").strip(),
         default_image_size=os.getenv("DEFAULT_IMAGE_SIZE", "1024x1024").strip(),
         default_num_inference_steps=_parse_int_env("DEFAULT_NUM_INFERENCE_STEPS", "20"),
         request_timeout_seconds=_parse_int_env("REQUEST_TIMEOUT_SECONDS", "120", min_value=0),

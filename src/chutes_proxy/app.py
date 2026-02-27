@@ -18,8 +18,6 @@ logging.basicConfig(level=settings.log_level)
 async def lifespan(app: FastAPI):
     async with httpx.AsyncClient() as client:
         app.state.http_client = client
-        if not settings.proxy_token:
-            logger.warning("PROXY_TOKEN is empty: endpoint is publicly accessible")
         yield
 
 
